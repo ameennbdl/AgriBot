@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriBot - Assistant Agricole IA</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <h2>AgriBot</h2>
+                </div>
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Nouvelle conversation</span>
+                </button>
+            </div>
+
+            <div class="sidebar-content">
+                <div class="history-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; padding: 0 0.5rem;">
+                        <h3 style="margin: 0;">Conversations récentes</h3>
+                        <button id="clearHistoryBtn" style="background: none; border: none; color: #ef4444; cursor: pointer; font-size: 12px; padding: 4px 8px; border-radius: 4px;">
+                            <i class="fas fa-trash-alt"></i> Tout effacer
+                        </button>
+                    </div>
+                    <div class="history-list" id="historyList">
+                        <!-- Les conversations apparaîtront ici -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="api-status" id="apiStatus">
+                    <div class="status-indicator"></div>
+                    <span>LLaVA - Prêt</span>
+                </div>
+                <div class="sidebar-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Modèle multimodal</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="mobile-menu-btn" id="mobileMenuBtn">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1>Assistant Agricole IA</h1>
+                </div>
+                <div class="header-right">
+                    <div class="model-badge">
+                        <i class="fas fa-brain"></i>
+                        <span>LLaVA 1.6</span>
+                    </div>
+                    <button class="settings-btn" id="settingsBtn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Container -->
+            <div class="messages-container" id="messagesContainer">
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <h2>Comment puis-je vous aider ?</h2>
+                    <p>Envoyez une photo de plante et posez votre question</p>
+                    
+                    <div class="feature-grid">
+                        <div class="feature-card">
+                            <i class="fas fa-disease"></i>
+                            <h4>Diagnostic maladie</h4>
+                            <p>Identifiez les maladies des plantes</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-spray-can"></i>
+                            <h4>Traitements</h4>
+                            <p>Solutions et recommandations</p>
+                        </div>
+                        <div class="feature-card">
+                            <i class="fas fa-chart-line"></i>
+                            <h4>Analyse visuelle</h4>
+                            <p>Détection d'anomalies</p>
+                        </div>
+                    </div>
+
+                    <div class="suggestions">
+                        <div class="suggestion-title">Suggestions :</div>
+                        <div class="suggestion-chips">
+                            <div class="chip">Analyse cette feuille de tomate</div>
+                            <div class="chip">Quelles sont les taches brunes ?</div>
+                            <div class="chip">Traitement contre le mildiou</div>
+                            <div class="chip">Décris les symptômes visibles</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="image-preview-area" id="imagePreviewArea" style="display: none;">
+                    <div class="image-preview-card">
+                        <img id="previewImage" alt="Aperçu">
+                        <button class="remove-image-btn" id="removeImageBtn">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="image-filename" id="imageFilename"></div>
+                    </div>
+                </div>
+
+                <div class="input-box">
+                    <textarea 
+                        id="promptInput" 
+                        placeholder="Posez votre question sur l'image... (Appuyez sur Entrée pour envoyer)"
+                        rows="1"
+                    ></textarea>
+                    
+                    <div class="input-actions">
+                        <label for="imageUpload" class="action-btn upload-btn">
+                            <i class="fas fa-image"></i>
+                            <span>Image</span>
+                        </label>
+                        <input type="file" id="imageUpload" accept="image/*" style="display: none;">
+                        
+                        <button class="send-btn" id="sendBtn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="input-info">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Modèle multimodal capable d'analyser des images agricoles</span>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Paramètres</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label>URL de l'API</label>
+                    <input type="text" id="apiUrl" value="http://localhost:8000/api/chat">
+                    <small>Assurez-vous que le serveur FastAPI est démarré</small>
+                </div>
+                <div class="setting-item">
+                    <label>Température</label>
+                    <input type="range" min="0" max="1" step="0.1" id="temperature" value="0.7">
+                    <span id="tempValue">0.7</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
